@@ -1,0 +1,28 @@
+# Local SQL Server for the WorkOrder Modernization Lab.
+# The app runs WITHOUT this by default (in-memory demo database).
+# Start it only when you want to exercise the real SQL Server path:
+#   docker compose up -d db
+#   ConnectionStrings__WorkOrders="Server=localhost,1433;Database=WorkOrders;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True" dotnet run --project src/WorkOrders.Web
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - workorders-sqldata:/var/opt/mssql
+
+  web:
+    build: .
+    environment:
+      ConnectionStrings__WorkOrders: "Server=db,1433;Database=WorkOrders;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  workorders-sqldata:
